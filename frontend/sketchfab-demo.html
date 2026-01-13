@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ixubuN Studio - Multi-Material Texture Designer</title>
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --dark: #2D3047;
+            --light: #F7F7F7;
+            --success: #4CAF50;
+            --warning: #FFC107;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+            overflow: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, var(--dark), #3A3D5C);
+            color: white;
+            padding: 25px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo h1 {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo span {
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        .logo-icon {
+            background: var(--primary);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            min-height: 800px;
+        }
+        
+        /* 3D Viewer */
+        .viewer-section {
+            background: #1a1a1a;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #threejs-container {
+            width: 100%;
+            height: 100%;
+            min-height: 800px;
+            cursor: grab;
+        }
+        
+        #threejs-container:active {
+            cursor: grabbing;
+        }
+        
+        .viewer-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            z-index: 100;
+        }
+        
+        .control-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 30px;
+            padding: 12px 25px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .control-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Controls Panel */
+        .controls-panel {
+            background: #f8f9fa;
+            overflow-y: auto;
+            padding: 25px;
+            border-left: 1px solid #ddd;
+        }
+        
+        .panel-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary);
+        }
+        
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        /* Color Picker */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+        
+        .color-option {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 4px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .color-option.active {
+            border-color: var(--dark);
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        
+        .color-option.active::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        
+        /* Design Canvas */
+        .design-canvas-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .canvas-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        #textureCanvas {
+            width: 300px;
+            height: 300px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+        }
+        
+        .canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .canvas-label {
+            position: absolute;
+            background: rgba(255,107,107,0.9);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .front-label {
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .back-label {
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* Text Controls */
+        .text-controls {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255,107,107,0.1);
+        }
+        
+        /* Design Templates */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .template-card {
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .template-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255,107,107,0.15);
+        }
+        
+        .template-preview {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        
+        /* Layers */
+        .layers-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .layer-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .layer-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .layer-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .layer-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .layer-name {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .layer-type {
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .layer-controls {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .layer-btn {
+            width: 25px;
+            height: 25px;
+            border-radius: 5px;
+            border: none;
+            background: #f1f1f1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: #e9ecef;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .tab.active {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), #FF8E8E);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,107,107,0.3);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #3dbdb4;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(90deg, #4CAF50, #66BB6A);
+            color: white;
+            font-size: 18px;
+            padding: 18px;
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            max-width: 300px;
+            display: none;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        
+        /* Instructions */
+        .instructions {
+            background: #fff8e1;
+            border-left: 5px solid #FFC107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .viewer-section {
+                height: 600px;
+            }
+            
+            .controls-panel {
+                border-left: none;
+                border-top: 1px solid #ddd;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .color-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .templates-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            #textureCanvas {
+                width: 250px;
+                height: 250px;
+            }
+        }
+    </style>
+    
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <h3>Đang tải model 3D...</h3>
+        <p>Phân tích cấu trúc multi-material</p>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <h1>
+                    <div class="logo-icon">
+                        <i class="fas fa-tshirt"></i>
+                    </div>
+                    <span>ixubuN Studio</span>
+                </h1>
+                <p>Multi-Material Designer - Fix toàn bộ màu sắc và texture mapping</p>
+            </div>
+            <div style="display: flex; gap: 15px; color: white; font-size: 14px;">
+                <div><i class="fas fa-cube"></i> Multi-Material</div>
+                <div><i class="fas fa-paint-brush"></i> Full Color</div>
+                <div><i class="fas fa-layer-group"></i> UV Mapping</div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-layout">
+            <!-- 3D Viewer -->
+            <div class="viewer-section">
+                <div id="threejs-container"></div>
+                <div class="viewer-controls">
+                    <button class="control-btn" id="frontViewBtn">
+                        <i class="fas fa-tshirt"></i> Mặt trước
+                    </button>
+                    <button class="control-btn" id="backViewBtn">
+                        <i class="fas fa-tshirt"></i> Mặt sau
+                    </button>
+                    <button class="control-btn" id="screenshotBtn">
+                        <i class="fas fa-camera"></i> Chụp ảnh
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Controls Panel -->
+            <div class="controls-panel">
+                <!-- Product Info -->
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="section-title">Model Info</div>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;">
+                            <div><strong>Thân áo:</strong> <span id="bodyMeshCount">0</span> mesh</div>
+                            <div><strong>Đường viền:</strong> <span id="borderMeshCount">0</span> mesh</div>
+                            <div><strong>Tay áo:</strong> <span id="sleeveMeshCount">0</span> mesh</div>
+                            <div><strong>Tổng cộng:</strong> <span id="totalMeshCount">0</span> mesh</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Color Selection -->
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <div class="section-title">Màu áo (Toàn bộ)</div>
+                    </div>
+                    <div class="color-grid">
+                        <div class="color-option active" style="background-color: #FFFFFF;" data-color="#FFFFFF"></div>
+                        <div class="color-option" style="background-color: #000000;" data-color="#000000"></div>
+                        <div class="color-option" style="background-color: #FF6B6B;" data-color="#FF6B6B"></div>
+                        <div class="color-option" style="background-color: #4ECDC4;" data-color="#4ECDC4"></div>
+                        <div class="color-option" style="background-color: #45B7D1;" data-color="#45B7D1"></div>
+                        <div class="color-option" style="background-color: #96CEB4;" data-color="#96CEB4"></div>
+                        <div class="color-option" style="background-color: #FECA57;" data-color="#FECA57"></div>
+                        <div class="color-option" style="background-color: #FF9FF3;" data-color="#FF9FF3"></div>
+                        <div class="color-option" style="background-color: #A569BD;" data-color="#A569BD"></div>
+                        <div class="color-option" style="background-color: #5D6D7E;" data-color="#5D6D7E"></div>
+                    </div>
+                </div>
+                
+                <!-- Design Tabs -->
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <div class="section-title">Thiết kế</div>
+                    </div>
+                    
+                    <div class="tabs">
+                        <div class="tab active" data-tab="front">Mặt trước</div>
+                        <div class="tab" data-tab="back">Mặt sau</div>
+                        <div class="tab" data-tab="both">Cả hai</div>
+                    </div>
+                    
+                    <div class="design-canvas-container">
+                        <div class="canvas-wrapper">
+                            <canvas id="textureCanvas" width="512" height="512"></canvas>
+                            <div class="canvas-overlay">
+                                <div class="canvas-label front-label">MẶT TRƯỚC</div>
+                                <div class="canvas-label back-label">MẶT SAU</div>
+                            </div>
+                        </div>
+                        <p style="color: #666; font-size: 14px; margin-top: 10px;">
+                            Canvas 512x512 - Thiết kế cho mặt trước áo
+                        </p>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <input type="text" id="textInput" class="form-input" placeholder="Nhập nội dung chữ...">
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                            <div>
+                                <label style="font-size: 14px; display: block; margin-bottom: 5px;">Màu:</label>
+                                <input type="color" id="textColor" value="#FF0000" style="width: 100%; height: 40px;">
+                            </div>
+                            <div>
+                                <label style="font-size: 14px; display: block; margin-bottom: 5px;">Size:</label>
+                                <input type="range" id="textSize" min="10" max="100" value="30" style="width: 100%;">
+                                <span id="textSizeValue" style="font-size: 12px;">30</span>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" id="addTextBtn" style="margin-top: 15px; width: 100%;">
+                            <i class="fas fa-plus"></i> Thêm chữ
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Design Templates -->
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="section-title">Họa tiết có sẵn</div>
+                    </div>
+                    
+                    <div class="templates-grid" id="templatesContainer">
+                        <!-- Templates will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Design Layers -->
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div class="section-title">Layers thiết kế</div>
+                    </div>
+                    
+                    <div class="layers-container" id="layersList">
+                        <!-- Layers will be added here -->
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="applyDesignBtn">
+                            <i class="fas fa-check-circle"></i> Áp dụng thiết kế
+                        </button>
+                        <button class="btn btn-secondary" id="clearDesignBtn">
+                            <i class="fas fa-broom"></i> Xóa thiết kế
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Instructions -->
+                <div class="instructions">
+                    <p><strong><i class="fas fa-lightbulb"></i> Hướng dẫn:</strong></p>
+                    <p>1. Chọn màu áo - sẽ áp dụng cho TOÀN BỘ model</p>
+                    <p>2. Thêm chữ/họa tiết vào canvas</p>
+                    <p>3. Click "Áp dụng thiết kế" để in lên áo</p>
+                    <p>4. Thiết kế sẽ được áp dụng đúng lên THÂN ÁO</p>
+                </div>
+                
+                <!-- Actions -->
+                <div class="panel-section">
+                    <div class="action-buttons">
+                        <button class="btn btn-success" id="addToCartBtn">
+                            <i class="fas fa-shopping-cart"></i> Thêm vào giỏ hàng
+                        </button>
+                        <button class="btn btn-primary" id="saveDesignBtn">
+                            <i class="fas fa-save"></i> Lưu thiết kế
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =================== MULTI-MATERIAL TEXTURE DESIGNER ===================
+        
+        // Global variables
+        let scene, camera, renderer, controls;
+        let tshirtModel, allMeshes = [];
+        let bodyMeshes = [];      // Thân áo (mặt trước/sau)
+        let borderMeshes = [];    // Tất cả đường viền
+        let sleeveMeshes = [];    // Tay áo
+        let canvas, ctx;
+        let designLayers = [];
+        let currentColor = '#FFFFFF';
+        let currentDesignSide = 'front';
+        
+        // Khởi tạo Three.js
+        function initThreeJS() {
+            showLoading();
+            
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a1a);
+            
+            // Camera
+            const container = document.getElementById('threejs-container');
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(0, 0, 3);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ 
+                antialias: true,
+                alpha: true,
+                preserveDrawingBuffer: true
+            });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+            
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 7);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+            
+            // OrbitControls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            
+            // Tải model 3D với phân tích multi-material
+            loadAndAnalyzeModel();
+            
+            // Khởi tạo canvas
+            initCanvas();
+            
+            // Xử lý resize
+            window.addEventListener('resize', onWindowResize);
+            
+            // Ẩn loading sau khi model tải
+            setTimeout(() => {
+                hideLoading();
+                showNotification('✅ Multi-material model đã được phân tích! Màu sắc sẽ áp dụng đúng toàn bộ áo.');
+            }, 2000);
+            
+            // Bắt đầu animation
+            animate();
+        }
+        
+        // Tải và phân tích model
+        function loadAndAnalyzeModel() {
+            const loader = new THREE.GLTFLoader();
+            
+            // Đường dẫn đến model của bạn
+            const modelPath = 'assets/models/oversized_t-shirt.glb';
+            
+            loader.load(
+                modelPath,
+                function(gltf) {
+                    const model = gltf.scene;
+                    
+                    // Scale và position model
+                    model.scale.set(0.8, 0.8, 0.8);
+                    model.position.set(0, -0.5, 0);
+                    model.rotation.y = Math.PI;
+                    
+                    // Phân tích từng mesh trong model
+                    analyzeModelMeshes(model);
+                    
+                    tshirtModel = model;
+                    scene.add(model);
+                    
+                    // Cập nhật thông tin model
+                    updateModelInfo();
+                    
+                    // Tải design templates
+                    loadDesignTemplates();
+                },
+                function(xhr) {
+                    console.log('Model loading: ' + (xhr.loaded / xhr.total * 100).toFixed(2) + '%');
+                },
+                function(error) {
+                    console.error('Error loading model:', error);
+                    showNotification('Không thể tải model. Tạo model mặc định...', 'error');
+                    createDefaultMultiMaterialModel();
+                }
+            );
+        }
+        
+        // Phân tích các meshes trong model
+        function analyzeModelMeshes(model) {
+            allMeshes = [];
+            bodyMeshes = [];
+            borderMeshes = [];
+            sleeveMeshes = [];
+            
+            model.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                    
+                    // Lưu reference đến mesh
+                    allMeshes.push(child);
+                    
+                    // Phân loại mesh dựa trên tên, bounding box, hoặc geometry
+                    const meshType = classifyMesh(child);
+                    
+                    console.log('Mesh found:', child.name || 'Unnamed', 'Type:', meshType);
+                    
+                    // Tạo material phù hợp cho từng loại mesh
+                    const material = createMaterialForMeshType(meshType);
+                    child.material = material;
+                    child.userData.meshType = meshType;
+                    
+                    // Thêm vào danh sách tương ứng
+                    switch(meshType) {
+                        case 'body':
+                            bodyMeshes.push(child);
+                            break;
+                        case 'border':
+                            borderMeshes.push(child);
+                            break;
+                        case 'sleeve':
+                            sleeveMeshes.push(child);
+                            break;
+                    }
+                }
+            });
+            
+            console.log('Analysis complete:');
+            console.log('- Body meshes:', bodyMeshes.length);
+            console.log('- Border meshes:', borderMeshes.length);
+            console.log('- Sleeve meshes:', sleeveMeshes.length);
+            console.log('- Total meshes:', allMeshes.length);
+        }
+        
+        // Phân loại mesh dựa trên các đặc điểm
+        function classifyMesh(mesh) {
+            const name = mesh.name.toLowerCase();
+            const geometry = mesh.geometry;
+            
+            // Kiểm tra theo tên
+            if (name.includes('body') || name.includes('front') || name.includes('back') || name.includes('shirt')) {
+                return 'body';
+            }
+            if (name.includes('sleeve') || name.includes('arm')) {
+                return 'sleeve';
+            }
+            if (name.includes('border') || name.includes('edge') || name.includes('trim') || name.includes('collar')) {
+                return 'border';
+            }
+            
+            // Phân tích geometry
+            const bbox = new THREE.Box3().setFromObject(mesh);
+            const size = new THREE.Vector3();
+            bbox.getSize(size);
+            
+            // Nếu mesh dài và mỏng (có thể là đường viền)
+            if (size.y > size.x * 2 || size.z < 0.1) {
+                return 'border';
+            }
+            
+            // Mặc định là thân áo
+            return 'body';
+        }
+        
+        // Tạo material cho từng loại mesh
+        function createMaterialForMeshType(meshType) {
+            let materialProps = {
+                color: new THREE.Color(currentColor),
+                roughness: 0.5,
+                metalness: 0.1
+            };
+            
+            // Thêm texture support cho thân áo
+            if (meshType === 'body') {
+                materialProps = {
+                    ...materialProps,
+                    map: null // Sẽ thêm texture sau
+                };
+            }
+            
+            return new THREE.MeshStandardMaterial(materialProps);
+        }
+        
+        // Tạo model mặc định nếu không tải được
+        function createDefaultMultiMaterialModel() {
+            const group = new THREE.Group();
+            
+            // Tạo thân áo (body)
+            const bodyGeometry = new THREE.BoxGeometry(2, 3, 0.5, 8, 8, 2);
+            const bodyMaterial = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(currentColor),
+                roughness: 0.5,
+                metalness: 0.1
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.position.y = -0.5;
+            body.userData.meshType = 'body';
+            group.add(body);
+            bodyMeshes.push(body);
+            allMeshes.push(body);
+            
+            // Tạo đường viền cổ áo (border)
+            const collarGeometry = new THREE.TorusGeometry(0.6, 0.05, 8, 16);
+            const collarMaterial = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(currentColor),
+                roughness: 0.3,
+                metalness: 0.2
+            });
+            const collar = new THREE.Mesh(collarGeometry, collarMaterial);
+            collar.position.y = 1;
+            collar.userData.meshType = 'border';
+            group.add(collar);
+            borderMeshes.push(collar);
+            allMeshes.push(collar);
+            
+            // Tạo tay áo (sleeves)
+            const sleeveGeometry = new THREE.CylinderGeometry(0.3, 0.4, 1.5, 8);
+            const sleeveMaterial = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(currentColor),
+                roughness: 0.5,
+                metalness: 0.1
+            });
+            
+            const sleeveLeft = new THREE.Mesh(sleeveGeometry, sleeveMaterial);
+            sleeveLeft.position.set(-1.1, -0.5, 0);
+            sleeveLeft.rotation.z = Math.PI / 6;
+            sleeveLeft.userData.meshType = 'sleeve';
+            group.add(sleeveLeft);
+            sleeveMeshes.push(sleeveLeft);
+            allMeshes.push(sleeveLeft);
+            
+            const sleeveRight = new THREE.Mesh(sleeveGeometry, sleeveMaterial);
+            sleeveRight.position.set(1.1, -0.5, 0);
+            sleeveRight.rotation.z = -Math.PI / 6;
+            sleeveRight.userData.meshType = 'sleeve';
+            group.add(sleeveRight);
+            sleeveMeshes.push(sleeveRight);
+            allMeshes.push(sleeveRight);
+            
+            tshirtModel = group;
+            scene.add(group);
+            
+            updateModelInfo();
+            loadDesignTemplates();
+        }
+        
+        // Cập nhật thông tin model
+        function updateModelInfo() {
+            document.getElementById('bodyMeshCount').textContent = bodyMeshes.length;
+            document.getElementById('borderMeshCount').textContent = borderMeshes.length;
+            document.getElementById('sleeveMeshCount').textContent = sleeveMeshes.length;
+            document.getElementById('totalMeshCount').textContent = allMeshes.length;
+        }
+        
+        // Thay đổi màu áo (ÁP DỤNG CHO TẤT CẢ MESHES)
+        function changeShirtColor(colorHex) {
+            currentColor = colorHex;
+            const color = new THREE.Color(colorHex);
+            
+            // Áp dụng màu cho TẤT CẢ meshes
+            allMeshes.forEach(mesh => {
+                if (mesh.material) {
+                    // Giữ texture nếu có, chỉ thay đổi màu nền
+                    mesh.material.color = color;
+                    mesh.material.needsUpdate = true;
+                }
+            });
+            
+            // Cập nhật màu nền canvas
+            redrawCanvas();
+            
+            showNotification(`✅ Đã đổi màu áo thành: ${getColorName(colorHex)} (Áp dụng cho ${allMeshes.length} meshes)`);
+        }
+        
+        // Khởi tạo canvas
+        function initCanvas() {
+            canvas = document.getElementById('textureCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Vẽ canvas ban đầu
+            redrawCanvas();
+        }
+        
+        // Vẽ lại canvas
+        function redrawCanvas() {
+            // Xóa canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Vẽ nền với màu áo hiện tại
+            const color = hexToRgb(currentColor);
+            ctx.fillStyle = `rgb(${color.r}, ${color.g}, ${color.b})`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Vẽ hướng dẫn
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Thiết kế mặt trước', canvas.width / 2, 40);
+            
+            // Vẽ outline
+            ctx.strokeStyle = '#FF6B6B';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
+            
+            // Vẽ lại các layers thiết kế
+            redrawDesignLayers();
+        }
+        
+        // Chuyển hex sang rgb
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : { r: 255, g: 255, b: 255 };
+        }
+        
+        // Thêm chữ vào canvas
+        function addTextToCanvas(text, color, size) {
+            if (!text.trim()) {
+                alert('Vui lòng nhập nội dung chữ!');
+                return;
+            }
+            
+            const layerId = Date.now();
+            const layer = {
+                id: layerId,
+                type: 'text',
+                text: text,
+                color: color,
+                size: size,
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Vẽ chữ lên canvas
+            ctx.fillStyle = color;
+            ctx.font = `bold ${size}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, layer.x, layer.y);
+            
+            // Thêm vào layers
+            designLayers.push(layer);
+            addLayerToList(layer);
+            
+            showNotification(`Đã thêm chữ "${text}"`);
+        }
+        
+        // Thêm họa tiết vào canvas
+        function addTemplateToCanvas(templateData) {
+            const layerId = Date.now();
+            const size = 100;
+            const x = canvas.width / 2;
+            const y = canvas.height / 2;
+            
+            const layer = {
+                id: layerId,
+                type: 'template',
+                template: templateData,
+                x: x,
+                y: y,
+                size: size,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Vẽ họa tiết lên canvas
+            ctx.fillStyle = templateData.color;
+            ctx.font = `${size}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(templateData.emoji, x, y);
+            
+            // Thêm vào layers
+            designLayers.push(layer);
+            addLayerToList(layer);
+            
+            showNotification(`Đã thêm họa tiết "${templateData.name}"`);
+        }
+        
+        // Vẽ lại các layers thiết kế
+        function redrawDesignLayers() {
+            designLayers.forEach(layer => {
+                if (layer.type === 'text') {
+                    ctx.fillStyle = layer.color;
+                    ctx.font = `bold ${layer.size}px Arial`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(layer.text, layer.x, layer.y);
+                } else if (layer.type === 'template') {
+                    ctx.fillStyle = layer.template.color;
+                    ctx.font = `${layer.size}px Arial`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(layer.template.emoji, layer.x, layer.y);
+                }
+            });
+        }
+        
+        // Thêm layer vào danh sách
+        function addLayerToList(layer) {
+            const layerItem = document.createElement('div');
+            layerItem.className = 'layer-item';
+            layerItem.dataset.layerId = layer.id;
+            
+            let previewColor = '#FF6B6B';
+            let icon = 'fas fa-font';
+            let layerName = layer.type === 'text' ? `Chữ: ${layer.text}` : `Họa tiết: ${layer.template.name}`;
+            
+            if (layer.type === 'template') {
+                previewColor = '#FECA57';
+                icon = 'fas fa-star';
+            }
+            
+            layerItem.innerHTML = `
+                <div class="layer-preview" style="background-color: ${previewColor}20; color: ${previewColor}">
+                    <i class="${icon}"></i>
+                </div>
+                <div class="layer-info">
+                    <div class="layer-name">${layerName}</div>
+                    <div class="layer-type">${layer.type === 'text' ? 'Text Layer' : 'Template Layer'}</div>
+                </div>
+                <div class="layer-controls">
+                    <button class="layer-btn layer-delete" title="Xóa">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('layersList').appendChild(layerItem);
+            
+            // Sự kiện xóa layer
+            layerItem.querySelector('.layer-delete').addEventListener('click', (e) => {
+                e.stopPropagation();
+                removeLayer(layer.id);
+            });
+        }
+        
+        // Xóa layer
+        function removeLayer(layerId) {
+            const layerIndex = designLayers.findIndex(l => l.id === layerId);
+            if (layerIndex !== -1) {
+                designLayers.splice(layerIndex, 1);
+            }
+            
+            const layerItem = document.querySelector(`.layer-item[data-layer-id="${layerId}"]`);
+            if (layerItem) {
+                layerItem.remove();
+            }
+            
+            redrawCanvas();
+            showNotification('Đã xóa layer');
+        }
+        
+        // Áp dụng thiết kế lên áo
+        function applyDesignToShirt() {
+            if (bodyMeshes.length === 0) {
+                showNotification('Không tìm thấy thân áo để áp dụng thiết kế', 'error');
+                return;
+            }
+            
+            if (designLayers.length === 0) {
+                showNotification('Vui lòng thêm thiết kế vào canvas trước', 'error');
+                return;
+            }
+            
+            // Tạo texture từ canvas
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            texture.needsUpdate = true;
+            
+            // Chỉ áp dụng texture cho THÂN ÁO (body meshes)
+            bodyMeshes.forEach(mesh => {
+                if (mesh.material) {
+                    mesh.material.map = texture;
+                    mesh.material.color = new THREE.Color(currentColor); // Giữ màu nền
+                    mesh.material.needsUpdate = true;
+                }
+            });
+            
+            // KHÔNG áp dụng texture cho đường viền và tay áo
+            borderMeshes.forEach(mesh => {
+                if (mesh.material) {
+                    mesh.material.map = null;
+                    mesh.material.color = new THREE.Color(currentColor);
+                    mesh.material.needsUpdate = true;
+                }
+            });
+            
+            sleeveMeshes.forEach(mesh => {
+                if (mesh.material) {
+                    mesh.material.map = null;
+                    mesh.material.color = new THREE.Color(currentColor);
+                    mesh.material.needsUpdate = true;
+                }
+            });
+            
+            showNotification(`✅ Đã áp dụng thiết kế lên ${bodyMeshes.length} thân áo!`);
+        }
+        
+        // Xóa toàn bộ thiết kế
+        function clearAllDesign() {
+            if (confirm('Bạn có chắc muốn xóa toàn bộ thiết kế?')) {
+                designLayers = [];
+                document.getElementById('layersList').innerHTML = '';
+                
+                // Xóa texture khỏi tất cả meshes
+                allMeshes.forEach(mesh => {
+                    if (mesh.material) {
+                        mesh.material.map = null;
+                        mesh.material.color = new THREE.Color(currentColor);
+                        mesh.material.needsUpdate = true;
+                    }
+                });
+                
+                redrawCanvas();
+                showNotification('Đã xóa toàn bộ thiết kế');
+            }
+        }
+        
+        // Tải design templates
+        function loadDesignTemplates() {
+            const templates = [
+                { id: 1, name: "Logo ixubuN", emoji: "👕", color: "#FF6B6B" },
+                { id: 2, name: "Trái tim", emoji: "❤️", color: "#FF0000" },
+                { id: 3, name: "Ngôi sao", emoji: "⭐", color: "#FFD700" },
+                { id: 4, name: "Mặt cười", emoji: "😊", color: "#FFC107" },
+                { id: 5, name: "Cây xanh", emoji: "🌿", color: "#4CAF50" },
+                { id: 6, name: "Biển cả", emoji: "🌊", color: "#2196F3" }
+            ];
+            
+            const container = document.getElementById('templatesContainer');
+            templates.forEach(template => {
+                const div = document.createElement('div');
+                div.className = 'template-card';
+                div.innerHTML = `
+                    <div class="template-preview" style="background-color: ${template.color}20; color: ${template.color}">
+                        <span style="font-size: 28px;">${template.emoji}</span>
+                    </div>
+                    <div style="font-size: 12px; font-weight: 500; margin-top: 5px;">${template.name}</div>
+                `;
+                
+                div.addEventListener('click', () => {
+                    addTemplateToCanvas(template);
+                });
+                
+                container.appendChild(div);
+            });
+        }
+        
+        // Xử lý resize window
+        function onWindowResize() {
+            const container = document.getElementById('threejs-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        // =================== HELPER FUNCTIONS ===================
+        
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    <div>${message}</div>
+                </div>
+            `;
+            
+            notification.style.display = 'block';
+            notification.style.background = type === 'success' ? '#4CAF50' : '#f44336';
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    notification.style.animation = '';
+                }, 300);
+            }, 3000);
+        }
+        
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+        
+        function getColorName(hex) {
+            const colorMap = {
+                '#FFFFFF': 'Trắng',
+                '#000000': 'Đen',
+                '#FF6B6B': 'Đỏ cam',
+                '#4ECDC4': 'Xanh ngọc',
+                '#45B7D1': 'Xanh biển',
+                '#96CEB4': 'Xanh lá',
+                '#FECA57': 'Vàng',
+                '#FF9FF3': 'Hồng',
+                '#A569BD': 'Tím',
+                '#5D6D7E': 'Xám'
+            };
+            return colorMap[hex] || hex;
+        }
+        
+        // =================== EVENT LISTENERS ===================
+        
+        function initEventListeners() {
+            // Color options - Áp dụng cho TOÀN BỘ model
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.color-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    const colorHex = this.getAttribute('data-color');
+                    changeShirtColor(colorHex);
+                });
+            });
+            
+            // Text size slider
+            document.getElementById('textSize').addEventListener('input', function() {
+                document.getElementById('textSizeValue').textContent = this.value;
+            });
+            
+            // Thêm chữ
+            document.getElementById('addTextBtn').addEventListener('click', function() {
+                const text = document.getElementById('textInput').value.trim();
+                const color = document.getElementById('textColor').value;
+                const size = parseInt(document.getElementById('textSize').value);
+                
+                addTextToCanvas(text, color, size);
+                document.getElementById('textInput').value = '';
+            });
+            
+            // Enter để thêm chữ
+            document.getElementById('textInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('addTextBtn').click();
+                }
+            });
+            
+            // Tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentDesignSide = this.dataset.tab;
+                    
+                    // Cập nhật canvas label
+                    const frontLabel = document.querySelector('.front-label');
+                    const backLabel = document.querySelector('.back-label');
+                    
+                    if (currentDesignSide === 'front') {
+                        frontLabel.textContent = 'MẶT TRƯỚC (ĐANG THIẾT KẾ)';
+                        backLabel.textContent = 'MẶT SAU';
+                    } else if (currentDesignSide === 'back') {
+                        frontLabel.textContent = 'MẶT TRƯỚC';
+                        backLabel.textContent = 'MẶT SAU (ĐANG THIẾT KẾ)';
+                    } else {
+                        frontLabel.textContent = 'MẶT TRƯỚC (CẢ HAI)';
+                        backLabel.textContent = 'MẶT SAU (CẢ HAI)';
+                    }
+                    
+                    showNotification(`Đang thiết kế: ${currentDesignSide === 'front' ? 'Mặt trước' : currentDesignSide === 'back' ? 'Mặt sau' : 'Cả hai mặt'}`);
+                });
+            });
+            
+            // Áp dụng thiết kế
+            document.getElementById('applyDesignBtn').addEventListener('click', applyDesignToShirt);
+            
+            // Xóa thiết kế
+            document.getElementById('clearDesignBtn').addEventListener('click', clearAllDesign);
+            
+            // Viewer controls
+            document.getElementById('frontViewBtn').addEventListener('click', function() {
+                camera.position.set(0, 0, 3);
+                controls.target.set(0, 0, 0);
+                showNotification('Đang xem mặt TRƯỚC');
+            });
+            
+            document.getElementById('backViewBtn').addEventListener('click', function() {
+                camera.position.set(0, 0, -3);
+                controls.target.set(0, 0, 0);
+                showNotification('Đang xem mặt SAU');
+            });
+            
+            document.getElementById('screenshotBtn').addEventListener('click', function() {
+                renderer.render(scene, camera);
+                
+                const link = document.createElement('a');
+                link.download = `ixubun-design-${Date.now()}.png`;
+                link.href = renderer.domElement.toDataURL('image/png');
+                link.click();
+                
+                showNotification('Đã chụp ảnh và tải về');
+            });
+            
+            // Lưu thiết kế
+            document.getElementById('saveDesignBtn').addEventListener('click', function() {
+                const designData = {
+                    layers: designLayers,
+                    color: currentColor,
+                    side: currentDesignSide,
+                    meshInfo: {
+                        body: bodyMeshes.length,
+                        border: borderMeshes.length,
+                        sleeve: sleeveMeshes.length,
+                        total: allMeshes.length
+                    },
+                    savedAt: new Date().toISOString()
+                };
+                
+                localStorage.setItem('ixubun-multi-material-design', JSON.stringify(designData));
+                showNotification('Đã lưu thiết kế!');
+            });
+            
+            // Thêm vào giỏ hàng
+            document.getElementById('addToCartBtn').addEventListener('click', function() {
+                if (designLayers.length === 0) {
+                    alert('Vui lòng thêm thiết kế trước khi đặt hàng!');
+                    return;
+                }
+                
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0; left: 0; right: 0; bottom: 0;
+                    background: rgba(0,0,0,0.8);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 10000;
+                `;
+                
+                modal.innerHTML = `
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 400px; text-align: center;">
+                        <h3 style="color: #4CAF50; margin-bottom: 15px;">
+                            <i class="fas fa-check-circle"></i> Đã thêm vào giỏ hàng!
+                        </h3>
+                        <p>Thiết kế của bạn đã được lưu và thêm vào giỏ hàng.</p>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                            <p><strong>Số layer:</strong> ${designLayers.length}</p>
+                            <p><strong>Màu áo:</strong> ${getColorName(currentColor)}</p>
+                            <p><strong>Thiết kế mặt:</strong> ${currentDesignSide === 'front' ? 'Mặt trước' : currentDesignSide === 'back' ? 'Mặt sau' : 'Cả hai mặt'}</p>
+                            <p><strong>Tổng tiền:</strong> <span style="color: var(--primary); font-weight: bold;">199.000₫</span></p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button id="continueBtn" style="flex: 1; padding: 12px; background: #f1f1f1; border: none; border-radius: 8px; cursor: pointer;">
+                                Tiếp tục
+                            </button>
+                            <button id="checkoutBtn" style="flex: 1; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer;">
+                                Thanh toán
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                document.getElementById('continueBtn').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                });
+                
+                document.getElementById('checkoutBtn').addEventListener('click', () => {
+                    alert('Trong phiên bản đầy đủ, bạn sẽ được chuyển đến trang thanh toán.');
+                    document.body.removeChild(modal);
+                });
+            });
+        }
+        
+        // =================== INITIALIZATION ===================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Khởi tạo Three.js
+            initThreeJS();
+            
+            // Khởi tạo event listeners
+            initEventListeners();
+            
+            // Thêm CSS animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

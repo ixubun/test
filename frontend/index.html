@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ixubuN Studio - Print on Demand Chuyên Nghiệp</title>
+    <meta name="description" content="ixubuN Studio cung cấp dịch vụ in ấn theo yêu cầu trên áo phông, sweater, hoodies. Thiết kế trực tiếp trên website với công cụ thiết kế dễ sử dụng.">
+    <meta name="keywords" content="in áo, print on demand, thiết kế áo, áo phông, sweater, hoodies, ixubuN Studio">
+    <meta name="author" content="ixubuN Studio">
+    
+    <!-- Open Graph Tags for Social Media -->
+    <meta property="og:title" content="ixubuN Studio - Print on Demand">
+    <meta property="og:description" content="Thiết kế và in áo theo yêu cầu chất lượng cao">
+    <meta property="og:type" content="website">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Fabric.js for Design Tool -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-palette"></i> ixubuN <span class="logo-highlight">Studio</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home" class="active">Trang chủ</a></li>
+                <li><a href="#products">Sản phẩm</a></li>
+                <li><a href="#design-tool">Thiết kế</a></li>
+                <li><a href="#about">Về chúng tôi</a></li>
+                <li><a href="#contact">Liên hệ</a></li>
+                <li><a href="#cart" class="cart-icon"><i class="fas fa-shopping-cart"></i> <span class="cart-count">0</span></a></li>
+            </ul>
+            <div class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">In Thiết Kế Của Bạn Lên <span class="highlight">Áo Phông, Sweater, Hoodies</span></h1>
+                <p class="hero-subtitle">Tạo mẫu thiết kế độc đáo với công cụ trực tuyến của chúng tôi và nhận sản phẩm chất lượng cao</p>
+                <div class="hero-buttons">
+                    <a href="#products" class="btn btn-primary">Xem Sản Phẩm</a>
+                    <a href="#design-tool" class="btn btn-secondary">Bắt Đầu Thiết Kế</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Áo thiết kế ixubuN Studio">
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="products">
+        <div class="container">
+            <div class="section-header">
+                <h2>Sản Phẩm Của Chúng Tôi</h2>
+                <p>Chọn loại áo bạn muốn thiết kế và in ấn</p>
+            </div>
+            
+            <div class="product-categories">
+                <div class="category-filter">
+                    <button class="filter-btn active" data-filter="all">Tất cả</button>
+                    <button class="filter-btn" data-filter="t-shirt">Áo Phông</button>
+                    <button class="filter-btn" data-filter="sweater">Sweater</button>
+                    <button class="filter-btn" data-filter="hoodie">Hoodies</button>
+                </div>
+            </div>
+            
+            <div class="products-grid" id="products-container">
+                <!-- Products will be loaded here dynamically -->
+                <div class="loading">Đang tải sản phẩm...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Design Tool Preview -->
+    <section id="design-preview" class="design-preview">
+        <div class="container">
+            <div class="section-header">
+                <h2>Công Cụ Thiết Kế Trực Tuyến</h2>
+                <p>Tạo thiết kế độc đáo của riêng bạn trong vài phút</p>
+            </div>
+            
+            <div class="design-demo">
+                <div class="design-canvas-preview">
+                    <canvas id="preview-canvas" width="500" height="500"></canvas>
+                </div>
+                <div class="design-features">
+                    <h3><i class="fas fa-magic"></i> Tính Năng Thiết Kế</h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> Upload hình ảnh của bạn</li>
+                        <li><i class="fas fa-check-circle"></i> Chọn từ thư viện họa tiết có sẵn</li>
+                        <li><i class="fas fa-check-circle"></i> Thêm và tùy chỉnh văn bản</li>
+                        <li><i class="fas fa-check-circle"></i> Chọn màu áo yêu thích</li>
+                        <li><i class="fas fa-check-circle"></i> Xem trước thiết kế thời gian thực</li>
+                    </ul>
+                    <a href="#design-tool" class="btn btn-primary">Dùng Thử Công Cụ Thiết Kế</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="modal-product-detail">
+                <!-- Product details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h2><i class="fas fa-palette"></i> ixubuN Studio</h2>
+                    <p>Biến ý tưởng của bạn thành sản phẩm thực tế với chất lượng in ấn hàng đầu.</p>
+                </div>
+                <div class="footer-links">
+                    <h3>Liên kết nhanh</h3>
+                    <ul>
+                        <li><a href="#home">Trang chủ</a></li>
+                        <li><a href="#products">Sản phẩm</a></li>
+                        <li><a href="#design-tool">Thiết kế</a></li>
+                        <li><a href="#about">Về chúng tôi</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h3>Liên hệ</h3>
+                    <p><i class="fas fa-envelope"></i> contact@ixubunstudio.com</p>
+                    <p><i class="fas fa-phone"></i> (024) 1234 5678</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Hà Nội, Việt Nam</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 ixubuN Studio. Tất cả các quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+    <script src="js/product.js"></script>
+    <script src="js/design-tool.js"></script>
+</body>
+</html>

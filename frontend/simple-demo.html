@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ixubuN Studio - Công cụ thiết kế DEMO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #2D3047;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header .logo {
+            color: #FF6B6B;
+            font-weight: bold;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .design-area {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .controls {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .control-group h3 {
+            color: #2D3047;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #FF6B6B;
+        }
+        
+        button {
+            background: #FF6B6B;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,107,107,0.3);
+        }
+        
+        #design-canvas {
+            width: 100%;
+            height: 400px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            background: white;
+            margin-bottom: 20px;
+        }
+        
+        .product-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .product-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .product-option.active {
+            border-color: #FF6B6B;
+            background: rgba(255,107,107,0.1);
+        }
+        
+        .color-palette {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .color-option.active {
+            border-color: #2D3047;
+            transform: scale(1.1);
+        }
+        
+        .text-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .design-preview {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        #preview-image {
+            max-width: 100%;
+            border-radius: 5px;
+            margin-top: 15px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="logo">ixubuN Studio</span> - Công Cụ Thiết Kế DEMO</h1>
+            <p>Thiết kế áo của riêng bạn chỉ trong vài phút!</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="design-area">
+                <div class="control-group">
+                    <h3>📐 Chọn sản phẩm</h3>
+                    <div class="product-selector">
+                        <div class="product-option active" data-type="t-shirt">Áo Phông</div>
+                        <div class="product-option" data-type="sweater">Sweater</div>
+                        <div class="product-option" data-type="hoodie">Hoodie</div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>🎨 Chọn màu áo</h3>
+                    <div class="color-palette">
+                        <div class="color-option active" style="background-color: #FFFFFF;" data-color="#FFFFFF"></div>
+                        <div class="color-option" style="background-color: #000000;" data-color="#000000"></div>
+                        <div class="color-option" style="background-color: #FF6B6B;" data-color="#FF6B6B"></div>
+                        <div class="color-option" style="background-color: #4ECDC4;" data-color="#4ECDC4"></div>
+                        <div class="color-option" style="background-color: #45B7D1;" data-color="#45B7D1"></div>
+                        <div class="color-option" style="background-color: #96CEB4;" data-color="#96CEB4"></div>
+                        <div class="color-option" style="background-color: #FECA57;" data-color="#FECA57"></div>
+                        <div class="color-option" style="background-color: #FF9FF3;" data-color="#FF9FF3"></div>
+                    </div>
+                </div>
+                
+                <canvas id="design-canvas" width="800" height="400"></canvas>
+                
+                <div class="design-preview">
+                    <h3>Xem trước thiết kế:</h3>
+                    <img id="preview-image" src="" alt="Xem trước thiết kế">
+                </div>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <h3>✏️ Thêm chữ</h3>
+                    <input type="text" id="text-input" class="text-input" placeholder="Nhập văn bản của bạn...">
+                    <button id="add-text-btn">Thêm chữ vào áo</button>
+                    
+                    <div style="margin-top: 15px;">
+                        <label>Màu chữ:</label>
+                        <input type="color" id="text-color" value="#FF0000" style="margin-left: 10px;">
+                        <label style="margin-left: 20px;">Cỡ chữ:</label>
+                        <input type="range" id="font-size" min="10" max="72" value="24" style="margin-left: 10px;">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>🖼️ Thêm hình ảnh</h3>
+                    <input type="file" id="image-upload" accept="image/*" style="margin-bottom: 10px;">
+                    <button id="upload-btn">Upload hình ảnh</button>
+                </div>
+                
+                <div class="control-group">
+                    <h3>🎭 Mẫu thiết kế có sẵn</h3>
+                    <div id="design-templates" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <!-- Templates sẽ được thêm bằng JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>⚙️ Công cụ</h3>
+                    <button id="save-design">💾 Lưu thiết kế</button>
+                    <button id="clear-design">🗑️ Xóa tất cả</button>
+                    <button id="preview-btn">👁️ Xem trước</button>
+                </div>
+                
+                <div class="control-group">
+                    <h3>🛒 Đặt hàng</h3>
+                    <p>Thiết kế của bạn sẽ được in trên:</p>
+                    <p><strong>Loại áo:</strong> <span id="selected-product">Áo Phông</span></p>
+                    <p><strong>Màu áo:</strong> <span id="selected-color">Trắng</span></p>
+                    <button style="background: #4ECDC4; width: 100%; padding: 15px; font-size: 18px;">
+                        🛒 Thêm vào giỏ hàng - 199.000₫
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =================== CÔNG CỤ THIẾT KẾ ĐƠN GIẢN ===================
+        
+        // Khởi tạo canvas
+        const canvas = document.getElementById('design-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Biến lưu trữ thiết kế
+        let currentDesign = {
+            productType: 't-shirt',
+            productColor: '#FFFFFF',
+            textElements: [],
+            images: [],
+            templates: []
+        };
+        
+        // Khởi tạo canvas với áo phông trắng
+        drawTShirt('#FFFFFF');
+        
+        // =================== SỰ KIỆN CHỌN SẢN PHẨM ===================
+        document.querySelectorAll('.product-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Xóa active class từ tất cả
+                document.querySelectorAll('.product-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                
+                // Thêm active class cho option được click
+                this.classList.add('active');
+                
+                // Cập nhật loại sản phẩm
+                currentDesign.productType = this.getAttribute('data-type');
+                document.getElementById('selected-product').textContent = this.textContent;
+                
+                // Vẽ lại áo với màu hiện tại
+                drawTShirt(currentDesign.productColor);
+            });
+        });
+        
+        // =================== SỰ KIỆN CHỌN MÀU ÁO ===================
+        document.querySelectorAll('.color-option').forEach(color => {
+            color.addEventListener('click', function() {
+                // Xóa active class từ tất cả
+                document.querySelectorAll('.color-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                
+                // Thêm active class cho màu được chọn
+                this.classList.add('active');
+                
+                // Lấy mã màu
+                const colorHex = this.getAttribute('data-color');
+                currentDesign.productColor = colorHex;
+                
+                // Cập nhật màu được chọn
+                const colorNames = {
+                    '#FFFFFF': 'Trắng',
+                    '#000000': 'Đen',
+                    '#FF6B6B': 'Đỏ cam',
+                    '#4ECDC4': 'Xanh ngọc',
+                    '#45B7D1': 'Xanh biển',
+                    '#96CEB4': 'Xanh lá',
+                    '#FECA57': 'Vàng',
+                    '#FF9FF3': 'Hồng'
+                };
+                
+                document.getElementById('selected-color').textContent = colorNames[colorHex] || 'Trắng';
+                
+                // Vẽ lại áo với màu mới
+                drawTShirt(colorHex);
+            });
+        });
+        
+        // =================== HÀM VẼ ÁO PHÔNG ===================
+        function drawTShirt(color) {
+            // Xóa canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Vẽ thân áo
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.ellipse(canvas.width/2, canvas.height/2, canvas.width/3, canvas.height/2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Vẽ cổ áo
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.ellipse(canvas.width/2, canvas.height/3.5, canvas.width/8, height/12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Vẽ tay áo trái
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.ellipse(canvas.width/4, canvas.height/2.2, canvas.width/10, canvas.height/8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Vẽ tay áo phải
+            ctx.beginPath();
+            ctx.ellipse(canvas.width*3/4, canvas.height/2.2, canvas.width/10, canvas.height/8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Vẽ lại các thành phần thiết kế đã có
+            drawDesignElements();
+        }
+        
+        // =================== THÊM CHỮ VÀO ÁO ===================
+        document.getElementById('add-text-btn').addEventListener('click', function() {
+            const textInput = document.getElementById('text-input');
+            const text = textInput.value.trim();
+            const textColor = document.getElementById('text-color').value;
+            const fontSize = parseInt(document.getElementById('font-size').value);
+            
+            if (text) {
+                // Thêm text vào danh sách
+                currentDesign.textElements.push({
+                    text: text,
+                    color: textColor,
+                    size: fontSize,
+                    x: canvas.width/2,
+                    y: canvas.height/2 + (currentDesign.textElements.length * 40)
+                });
+                
+                // Vẽ text lên canvas
+                ctx.fillStyle = textColor;
+                ctx.font = `bold ${fontSize}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.fillText(text, canvas.width/2, canvas.height/2 + (currentDesign.textElements.length * 40));
+                
+                // Xóa input
+                textInput.value = '';
+                
+                alert(`Đã thêm chữ "${text}" lên áo!`);
+            } else {
+                alert('Vui lòng nhập nội dung chữ!');
+            }
+        });
+        
+        // =================== UPLOAD HÌNH ẢNH ===================
+        document.getElementById('upload-btn').addEventListener('click', function() {
+            const fileInput = document.getElementById('image-upload');
+            const file = fileInput.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        // Thêm ảnh vào canvas
+                        ctx.drawImage(img, canvas.width/2 - 75, canvas.height/2 - 75, 150, 150);
+                        
+                        // Thêm vào danh sách
+                        currentDesign.images.push({
+                            src: e.target.result,
+                            x: canvas.width/2 - 75,
+                            y: canvas.height/2 - 75,
+                            width: 150,
+                            height: 150
+                        });
+                        
+                        alert('Đã thêm hình ảnh lên áo!');
+                    };
+                    img.src = e.target.result;
+                };
+                
+                reader.readAsDataURL(file);
+            } else {
+                alert('Vui lòng chọn một hình ảnh!');
+            }
+        });
+        
+        // =================== MẪU THIẾT KẾ CÓ SẴN ===================
+        const templates = [
+            { name: "Logo ixubuN", color: "#FF6B6B", text: "ixubuN Studio" },
+            { name: "Trái tim", color: "#FF0000", text: "❤️ Love" },
+            { name: "Ngôi sao", color: "#FECA57", text: "⭐ Star" },
+            { name: "Mặt cười", color: "#FFD700", text: "😊 Smile" },
+            { name: "Cây xanh", color: "#2ECC71", text: "🌿 Nature" },
+            { name: "Biển cả", color: "#45B7D1", text: "🌊 Ocean" }
+        ];
+        
+        const templatesContainer = document.getElementById('design-templates');
+        templates.forEach(template => {
+            const templateDiv = document.createElement('div');
+            templateDiv.style.cssText = `
+                padding: 10px;
+                background: white;
+                border: 2px solid #ddd;
+                border-radius: 5px;
+                cursor: pointer;
+                text-align: center;
+                transition: all 0.3s;
+            `;
+            
+            templateDiv.innerHTML = `
+                <div style="font-size: 30px; color: ${template.color};">${template.text}</div>
+                <div style="font-size: 12px; margin-top: 5px;">${template.name}</div>
+            `;
+            
+            templateDiv.addEventListener('mouseenter', () => {
+                templateDiv.style.borderColor = template.color;
+                templateDiv.style.transform = 'translateY(-5px)';
+            });
+            
+            templateDiv.addEventListener('mouseleave', () => {
+                templateDiv.style.borderColor = '#ddd';
+                templateDiv.style.transform = 'translateY(0)';
+            });
+            
+            templateDiv.addEventListener('click', () => {
+                // Thêm template vào canvas
+                ctx.fillStyle = template.color;
+                ctx.font = 'bold 30px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(template.text, canvas.width/2, canvas.height/2 + 100);
+                
+                currentDesign.templates.push(template);
+                alert(`Đã thêm mẫu "${template.name}" lên áo!`);
+            });
+            
+            templatesContainer.appendChild(templateDiv);
+        });
+        
+        // =================== VẼ LẠI CÁC THÀNH PHẦN ===================
+        function drawDesignElements() {
+            // Vẽ lại tất cả text
+            currentDesign.textElements.forEach(element => {
+                ctx.fillStyle = element.color;
+                ctx.font = `bold ${element.size}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.fillText(element.text, element.x, element.y);
+            });
+            
+            // Vẽ lại tất cả ảnh
+            currentDesign.images.forEach(imgData => {
+                const img = new Image();
+                img.src = imgData.src;
+                img.onload = function() {
+                    ctx.drawImage(img, imgData.x, imgData.y, imgData.width, imgData.height);
+                };
+            });
+            
+            // Vẽ lại tất cả template
+            currentDesign.templates.forEach(template => {
+                ctx.fillStyle = template.color;
+                ctx.font = 'bold 30px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(template.text, canvas.width/2, canvas.height/2 + 100);
+            });
+        }
+        
+        // =================== CÁC CHỨC NĂNG KHÁC ===================
+        document.getElementById('clear-design').addEventListener('click', function() {
+            if (confirm('Bạn có chắc chắn muốn xóa toàn bộ thiết kế?')) {
+                currentDesign.textElements = [];
+                currentDesign.images = [];
+                currentDesign.templates = [];
+                drawTShirt(currentDesign.productColor);
+                alert('Đã xóa toàn bộ thiết kế!');
+            }
+        });
+        
+        document.getElementById('save-design').addEventListener('click', function() {
+            // Lưu canvas dưới dạng hình ảnh
+            const dataURL = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = 'thiet-ke-ao-ixubun.png';
+            link.href = dataURL;
+            link.click();
+            
+            alert('Đã lưu thiết kế thành hình ảnh!');
+        });
+        
+        document.getElementById('preview-btn').addEventListener('click', function() {
+            // Hiển thị preview
+            const dataURL = canvas.toDataURL('image/png');
+            document.getElementById('preview-image').src = dataURL;
+            alert('Đã tạo xem trước thiết kế!');
+        });
+        
+        // Hiển thị thông báo khi trang load
+        setTimeout(() => {
+            alert('🎉 Công cụ thiết kế đã sẵn sàng! Bạn có thể:\n1. Chọn loại áo\n2. Chọn màu áo\n3. Thêm chữ\n4. Upload hình ảnh\n5. Chọn mẫu có sẵn\n6. Lưu thiết kế');
+        }, 1000);
+    </script>
+</body>
+</html>
